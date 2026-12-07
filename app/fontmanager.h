@@ -87,7 +87,8 @@ private:
     void removeFontSubstitution(const QString &family);
     void updateFilteredFonts();
     void updateComputedFont();
-    const FontEntry *findFontByName(const QString &name) const;
+    FontEntry *findFontByName(const QString &name);
+    void ensureLoaded(FontEntry &entry);
     QString resolveFontFamily(const QString &sourcePath);
     qreal computeBaseWidth(const QString &family, int pixelSize, qreal fallbackWidth) const;
 
@@ -97,12 +98,13 @@ private:
 
     int m_fontSource = 0;
     int m_rasterization = 0;
-    QString m_fontName = QStringLiteral("TERMINESS_SCALED");
+    QString m_fontName = QStringLiteral("IBM_VGA_8x16");
     qreal m_fontScaling = 1.0;
     qreal m_fontWidth = 1.0;
     qreal m_lineSpacing = 0.1;
     qreal m_baseFontScaling = 0.75;
     bool m_lowResolutionFont = false;
+    bool m_systemFontsLoaded = false;
 
     QHash<QString, QString> m_loadedFamilies;
     QSet<QString> m_bundledFamilies;

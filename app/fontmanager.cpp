@@ -7,9 +7,21 @@
 #include <QtMath>
 
 namespace {
+constexpr int kDefaultRasterization = 0;
 constexpr int kModernRasterization = 4;
 constexpr int kBaseFontPixelHeight = 32;
 constexpr int kSystemFontPixelSize = 32;
+
+QString defaultMonospaceFamily()
+{
+#if defined(Q_OS_MAC)
+    return QStringLiteral("Menlo");
+#elif defined(Q_OS_WIN)
+    return QStringLiteral("Consolas");
+#else
+    return QStringLiteral("Monospace");
+#endif
+}
 }
 
 FontManager::FontManager(QObject *parent)
@@ -18,7 +30,6 @@ FontManager::FontManager(QObject *parent)
     , m_filteredFontListModel(this)
 {
     populateBundledFonts();
-    populateSystemFonts();
     m_fontListModel.setFonts(m_allFonts);
     updateFilteredFonts();
     updateComputedFont();
@@ -28,12 +39,9 @@ QStringList FontManager::retrieveMonospaceFonts()
 {
     QStringList result;
 
-    QFontDatabase fontDatabase;
-    const QStringList fontFamilies = fontDatabase.families();
-
+    const QStringList fontFamilies = QFontDatabase::families();
     for (const QString &fontFamily : fontFamilies) {
-        QFont font(fontFamily);
-        if (fontDatabase.isFixedPitch(font.family())) {
+        if (QFontDatabase::isFixedPitch(fontFamily)) {
             result.append(fontFamily);
         }
     }
@@ -69,6 +77,10 @@ void FontManager::setFontSource(int fontSource)
     }
     m_fontSource = fontSource;
     emit fontSourceChanged();
+    if (m_fontSource == 0 && m_rasterization == kModernRasterization) {
+        m_rasterization = kDefaultRasterization;
+        emit rasterizationChanged();
+    }
     updateFilteredFonts();
     updateComputedFont();
 }
@@ -199,36 +211,6 @@ void FontManager::populateBundledFonts()
     m_allFonts.clear();
 
     addBundledFont(
-        "TERMINESS_SCALED",
-        "Terminess",
-        ":/fonts/terminus/TerminessNerdFontMono-Regular.ttf",
-        1.0,
-        12,
-        true);
-    addBundledFont(
-        "BIGBLUE_TERMINAL_SCALED",
-        "BigBlue Terminal",
-        ":/fonts/bigblue-terminal/BigBlueTerm437NerdFontMono-Regular.ttf",
-        1.0,
-        12,
-        true);
-    addBundledFont(
-        "EXCELSIOR_SCALED",
-        "Fixedsys Excelsior",
-        ":/fonts/fixedsys-excelsior/FSEX301-L2.ttf",
-        1.0,
-        16,
-        true,
-        "UNSCII_16_SCALED");
-    addBundledFont(
-        "GREYBEARD_SCALED",
-        "Greybeard",
-        ":/fonts/greybeard/Greybeard-16px.ttf",
-        1.0,
-        16,
-        true,
-        "UNSCII_16_SCALED");
-    addBundledFont(
         "COMMODORE_PET_SCALED",
         "Commodore PET",
         ":/fonts/pet-me/PetMe.ttf",
@@ -236,20 +218,6 @@ void FontManager::populateBundledFonts()
         8,
         true,
         "UNSCII_8_SCALED");
-    addBundledFont(
-        "GOHU_11_SCALED",
-        "Gohu 11",
-        ":/fonts/gohu/GohuFont11NerdFontMono-Regular.ttf",
-        1.0,
-        11,
-        true);
-    addBundledFont(
-        "COZETTE_SCALED",
-        "Cozette",
-        ":/fonts/cozette/CozetteVector.ttf",
-        1.0,
-        13,
-        true);
     addBundledFont(
         "UNSCII_8_SCALED",
         "Unscii 8",
@@ -266,14 +234,6 @@ void FontManager::populateBundledFonts()
         8,
         true,
         "UNSCII_8_SCALED");
-    addBundledFont(
-        "UNSCII_16_SCALED",
-        "Unscii 16",
-        ":/fonts/unscii/unscii-16-full.ttf",
-        1.0,
-        16,
-        true,
-        "UNSCII_16_SCALED");
     addBundledFont(
         "APPLE_II_SCALED",
         "Apple ][",
@@ -312,72 +272,7 @@ void FontManager::populateBundledFonts()
         ":/fonts/oldschool-pc-fonts/PxPlus_IBM_VGA_8x16.ttf",
         1.0,
         16,
-        true,
-        "UNSCII_16_SCALED");
-
-    addBundledFont(
-        "TERMINESS",
-        "Terminess",
-        ":/fonts/terminus/TerminessNerdFontMono-Regular.ttf",
-        1.0,
-        32,
-        false);
-    addBundledFont(
-        "HACK",
-        "Hack",
-        ":/fonts/hack/HackNerdFontMono-Regular.ttf",
-        1.0,
-        32,
-        false);
-    addBundledFont(
-        "FIRA_CODE",
-        "Fira Code",
-        ":/fonts/fira-code/FiraCodeNerdFontMono-Regular.ttf",
-        1.0,
-        32,
-        false);
-    addBundledFont(
-        "IOSEVKA",
-        "Iosevka",
-        ":/fonts/iosevka/IosevkaTermNerdFontMono-Regular.ttf",
-        1.0,
-        32,
-        false);
-    addBundledFont(
-        "JETBRAINS_MONO",
-        "JetBrains Mono",
-        ":/fonts/jetbrains-mono/JetBrainsMonoNerdFontMono-Regular.ttf",
-        1.0,
-        32,
-        false);
-    addBundledFont(
-        "IBM_3278",
-        "IBM 3278",
-        ":/fonts/ibm-3278/3270NerdFontMono-Regular.ttf",
-        1.0,
-        32,
-        false);
-    addBundledFont(
-        "SOURCE_CODE_PRO",
-        "Source Code Pro",
-        ":/fonts/source-code-pro/SauceCodeProNerdFontMono-Regular.ttf",
-        1.0,
-        32,
-        false);
-    addBundledFont(
-        "DEPARTURE_MONO_SCALED",
-        "Departure Mono",
-        ":/fonts/departure-mono/DepartureMonoNerdFontMono-Regular.otf",
-        1.0,
-        11,
         true);
-    addBundledFont(
-        "OPENDYSLEXIC",
-        "OpenDyslexic",
-        ":/fonts/opendyslexic/OpenDyslexicMNerdFontMono-Regular.otf",
-        1.0,
-        32,
-        false);
 }
 
 void FontManager::addBundledFont(const QString &name,
@@ -396,11 +291,19 @@ void FontManager::addBundledFont(const QString &name,
     entry.lowResolutionFont = lowResolutionFont;
     entry.isSystemFont = false;
     entry.fallbackName = fallbackName;
-    entry.family = resolveFontFamily(source);
-    entry.baseWidth = lowResolutionFont
-        ? computeBaseWidth(entry.family, pixelSize, baseWidth)
-        : baseWidth;
+    entry.baseWidth = baseWidth;
     m_allFonts.append(entry);
+}
+
+void FontManager::ensureLoaded(FontEntry &entry)
+{
+    if (entry.isSystemFont || !entry.family.isEmpty()) {
+        return;
+    }
+    entry.family = resolveFontFamily(entry.source);
+    if (entry.lowResolutionFont && !entry.family.isEmpty()) {
+        entry.baseWidth = computeBaseWidth(entry.family, entry.pixelSize, entry.baseWidth);
+    }
 }
 
 void FontManager::populateSystemFonts()
@@ -429,6 +332,19 @@ void FontManager::updateFilteredFonts()
     bool fontNameFound = false;
     const bool modernMode = (m_rasterization == kModernRasterization);
 
+    // All bundled fonts are low-resolution, so Modern rendering needs a system font.
+    // This also migrates saved settings that referenced removed high-res bundled fonts.
+    if (modernMode && m_fontSource == 0) {
+        m_fontSource = 1;
+        emit fontSourceChanged();
+    }
+
+    if (m_fontSource == 1 && !m_systemFontsLoaded) {
+        m_systemFontsLoaded = true;
+        populateSystemFonts();
+        m_fontListModel.setFonts(m_allFonts);
+    }
+
     for (const FontEntry &font : m_allFonts) {
         const bool isBundled = !font.isSystemFont;
         const bool matchesSource = (m_fontSource == 0 && isBundled)
@@ -452,8 +368,17 @@ void FontManager::updateFilteredFonts()
     }
 
     if (!fontNameFound && !filtered.isEmpty()) {
-        if (m_fontName != filtered.first().name) {
-            m_fontName = filtered.first().name;
+        const QString preferred = m_fontSource == 1 ? defaultMonospaceFamily()
+                                                    : QStringLiteral("IBM_VGA_8x16");
+        QString replacement = filtered.first().name;
+        for (const FontEntry &font : filtered) {
+            if (font.name == preferred) {
+                replacement = font.name;
+                break;
+            }
+        }
+        if (m_fontName != replacement) {
+            m_fontName = replacement;
             emit fontNameChanged();
         }
     }
@@ -464,17 +389,18 @@ void FontManager::updateFilteredFonts()
 
 void FontManager::updateComputedFont()
 {
-    const FontEntry *font = findFontByName(m_fontName);
+    FontEntry *font = findFontByName(m_fontName);
     if (!font) {
         const QVector<FontEntry> &filteredFonts = m_filteredFontListModel.fonts();
         if (!filteredFonts.isEmpty()) {
-            font = &filteredFonts.first();
+            font = findFontByName(filteredFonts.first().name);
         }
     }
 
     if (!font) {
         return;
     }
+    ensureLoaded(*font);
 
     const qreal totalFontScaling = m_baseFontScaling * m_fontScaling;
     const qreal targetPixelHeight = kBaseFontPixelHeight * totalFontScaling;
@@ -497,8 +423,9 @@ void FontManager::updateComputedFont()
     QString fallbackFontFamily;
 
     if (!font->fallbackName.isEmpty() && font->fallbackName != font->name) {
-        const FontEntry *fallback = findFontByName(font->fallbackName);
+        FontEntry *fallback = findFontByName(font->fallbackName);
         if (fallback) {
+            ensureLoaded(*fallback);
             fallbackFontFamily = fallback->family.isEmpty() ? fallback->name : fallback->family;
         }
     }
@@ -507,13 +434,7 @@ void FontManager::updateComputedFont()
     if (!fallbackFontFamily.isEmpty()) {
         fallbackChain.append(fallbackFontFamily);
     }
-#if defined(Q_OS_MAC)
-    fallbackChain.append(QStringLiteral("Menlo"));
-#elif defined(Q_OS_WIN)
-    fallbackChain.append(QStringLiteral("Consolas"));
-#else
-    fallbackChain.append(QStringLiteral("Monospace"));
-#endif
+    fallbackChain.append(defaultMonospaceFamily());
     setFontSubstitutions(fontFamily, fallbackChain);
 
     if (m_lowResolutionFont != font->lowResolutionFont) {
@@ -530,9 +451,9 @@ void FontManager::updateComputedFont()
                              font->lowResolutionFont);
 }
 
-const FontEntry *FontManager::findFontByName(const QString &name) const
+FontEntry *FontManager::findFontByName(const QString &name)
 {
-    for (const FontEntry &font : m_allFonts) {
+    for (FontEntry &font : m_allFonts) {
         if (font.name == name) {
             return &font;
         }
