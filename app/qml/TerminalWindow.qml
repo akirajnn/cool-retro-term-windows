@@ -31,6 +31,7 @@ ApplicationWindow {
 
     // Show the window once it is ready.
     Component.onCompleted: {
+        _sizeFitAttempts = appSettings.useInitialTerminalSize ? 4 : 0
         visible = true
     }
 
@@ -181,6 +182,76 @@ ApplicationWindow {
             terminalSize: terminalTabs.terminalSize
         }
     }
+    // Window size -> columns/rows goes through menu/tab bars, frame, margins and
+    // font scaling, so measure the pixels per cell and correct a few times instead.
+    property int _sizeFitAttempts: 0
+
+    Connections {
+        target: terminalTabs
+        function onTerminalSizeChanged() {
+            if (terminalWindow._sizeFitAttempts > 0)
+                Qt.callLater(terminalWindow.fitInitialTerminalSize)
+        }
+    }
+
+    // Stop fitting soon after opening so later manual resizes are never undone.
+    Timer {
+        interval: 2000
+        running: terminalWindow._sizeFitAttempts > 0
+        onTriggered: terminalWindow._finishSizeFit()
+    }
+
+    function fitInitialTerminalSize() {
+        if (_sizeFitAttempts <= 0 || fullscreen || visibility !== Window.Windowed)
+            return
+
+        // QMLTermWidget reports terminalSize as QSize(lines, columns).
+        var rows = terminalTabs.terminalSize.width
+        var columns = terminalTabs.terminalSize.height
+        if (columns <= 0 || rows <= 0)
+            return
+
+        var deltaColumns = appSettings.initialColumns - columns
+        var deltaRows = appSettings.initialRows - rows
+        if (deltaColumns === 0 && deltaRows === 0) {
+            _finishSizeFit()
+            return
+        }
+        _sizeFitAttempts -= 1
+
+        var cellWidth = terminalTabs.width / columns
+        var cellHeight = terminalTabs.height / rows
+        var newWidth = Math.max(minimumWidth, Math.round(width + deltaColumns * cellWidth))
+        var newHeight = Math.max(minimumHeight, Math.round(height + deltaRows * cellHeight))
+        if (Screen.desktopAvailableWidth > 0 && Screen.desktopAvailableHeight > 0) {
+            newWidth = Math.min(newWidth, Screen.desktopAvailableWidth)
+            newHeight = Math.min(newHeight, Screen.desktopAvailableHeight)
+        }
+        width = newWidth
+        height = newHeight
+
+        if (_sizeFitAttempts === 0)
+            Qt.callLater(_keepOnScreen)
+    }
+
+    function _finishSizeFit() {
+        _sizeFitAttempts = 0
+        _keepOnScreen()
+    }
+
+    // Only runs once the size has settled: early estimates can briefly be screen-sized,
+    // and assigning x/y at all pins the window and overrides Windows' default placement.
+    function _keepOnScreen() {
+        if (Screen.width <= 0 || Screen.height <= 0)
+            return
+        var screenRight = Screen.virtualX + Screen.width
+        var screenBottom = Screen.virtualY + Math.min(Screen.height, Screen.desktopAvailableHeight)
+        if (x + width > screenRight)
+            x = Math.max(Screen.virtualX, screenRight - width)
+        if (y + height > screenBottom)
+            y = Math.max(Screen.virtualY, screenBottom - height)
+    }
+
     onClosing: {
         appRoot.closeWindow(terminalWindow)
     }

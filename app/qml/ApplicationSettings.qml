@@ -54,6 +54,10 @@ QtObject {
 
     property bool blinkingCursor: false
 
+    property bool useInitialTerminalSize: false
+    property int initialColumns: 80
+    property int initialRows: 25
+
 
     // PROFILE SETTINGS ///////////////////////////////////////////////////////
     property real windowOpacity: 1.0
@@ -168,7 +172,10 @@ QtObject {
             "bloomQuality": bloomQuality,
             "burnInQuality": burnInQuality,
             "useCustomCommand": useCustomCommand,
-            "customCommand": customCommand
+            "customCommand": customCommand,
+            "useInitialTerminalSize": useInitialTerminalSize,
+            "initialColumns": initialColumns,
+            "initialRows": initialRows
         }
         return stringify(settings)
     }
@@ -261,6 +268,11 @@ QtObject {
                 !== undefined ? settings.useCustomCommand : useCustomCommand
         customCommand = settings.customCommand
                 !== undefined ? settings.customCommand : customCommand
+
+        useInitialTerminalSize = settings.useInitialTerminalSize
+                !== undefined ? settings.useInitialTerminalSize : useInitialTerminalSize
+        initialColumns = settings.initialColumns !== undefined ? settings.initialColumns : initialColumns
+        initialRows = settings.initialRows !== undefined ? settings.initialRows : initialRows
     }
 
     function loadProfileString(profileString) {

@@ -18,7 +18,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 *******************************************************************************/
 import QtQuick 2.2
-import QtQuick.Controls 2.0
+import QtQuick.Controls
 import QtQuick.Layouts 1.1
 import QtQml 2.0
 
@@ -65,6 +65,47 @@ ColumnLayout {
                 enabled: !appSettings.isMacOS
                 checked: appSettings.showMenubar
                 onCheckedChanged: appSettings.showMenubar = checked
+            }
+        }
+    }
+
+    GroupBox {
+        title: qsTr("Initial Terminal Size")
+        Layout.fillWidth: true
+        padding: appSettings.defaultMargin
+
+        GridLayout {
+            anchors.fill: parent
+            columns: 4
+
+            CheckBox {
+                id: useInitialTerminalSize
+                Layout.columnSpan: 4
+                text: qsTr("Open new windows with a fixed number of columns and rows")
+                checked: appSettings.useInitialTerminalSize
+                onCheckedChanged: appSettings.useInitialTerminalSize = checked
+            }
+            Label {
+                text: qsTr("Columns")
+            }
+            SpinBox {
+                from: 20
+                to: 500
+                editable: true
+                enabled: useInitialTerminalSize.checked
+                value: appSettings.initialColumns
+                onValueModified: appSettings.initialColumns = value
+            }
+            Label {
+                text: qsTr("Rows")
+            }
+            SpinBox {
+                from: 5
+                to: 200
+                editable: true
+                enabled: useInitialTerminalSize.checked
+                value: appSettings.initialRows
+                onValueModified: appSettings.initialRows = value
             }
         }
     }
