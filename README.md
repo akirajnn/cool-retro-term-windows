@@ -24,6 +24,18 @@ The exe and all required Qt6 DLLs are in the same folder — no installation nee
 
 > **Building from source?** After building with CMake, the exe is at `build\app\cool-retro-term.exe`. See [Building on Windows](#building-on-windows) for full instructions.
 
+## What's New in This Branch
+
+Improvements focused on day-to-day use on Windows 11:
+
+- **Smaller and faster to start**: Only 8 small bitmap fonts are bundled now; the large Nerd Font / vector fonts were removed and the Modern profiles use system monospace fonts instead. The exe went from about **42 MB to 1.7 MB**. See [Fonts](#fonts).
+- **Fixed crash on Intel graphics**: The Modern profiles (IBM 3278 Reborn, Neon Cyan, Ghost Terminal, Plasma, Boring) crashed a few seconds after start on Intel GPUs. This was a bug in Intel's OpenGL driver (`ig9icd64.dll`, error `0xC0000409`) triggered by bloom on a flat screen (no curvature, no frame). The app now avoids that shader combination, and the picture looks the same.
+- **Application icon**: The exe now has the CRT icon built in, so it shows correctly in Explorer, the taskbar, Alt+Tab and pinned shortcuts.
+- **Initial terminal size setting**: *Settings → Advanced → Initial Terminal Size* opens new windows with a fixed number of columns and rows (for example 80×25 or 132×33). Windows still decides where the window opens; it is only moved if it would not fit on the screen.
+- **Lower GPU usage when idle**: The screen is no longer redrawn every frame unless an animated effect is on (flickering, horizontal sync, jitter, static noise, glowing line or burn-in). The built-in profiles now have glowing line, jitter and horizontal sync turned off by default. In testing, idle GPU use dropped from about 11% to about 2% with these effects off.
+
+> **Existing custom profiles keep their own effect values.** To get the lower GPU usage with a custom profile, set the animated effects above to 0 in *Settings → Effects*.
+
 ## Screenshots
 ![Image](<https://i.imgur.com/TNumkDn.png>)
 ![Image](<https://i.imgur.com/hfjWOM4.png>)
@@ -36,6 +48,9 @@ The exe and all required Qt6 DLLs are in the same folder — no installation nee
 - **Threaded pipe I/O**: Reader/Writer threads with `ReadFile`/`WriteFile` (Windows anonymous pipes don't work with `QSocketNotifier`)
 - **mmap emulation**: `win32_compat.h` provides `mmap`/`munmap`/`getpagesize` via `VirtualAlloc` for terminal history
 - **OpenGL rendering**: Forces OpenGL backend since D3D11's FXC shader compiler can't handle the CRT effect shaders
+- **Intel OpenGL workaround**: When bloom is on, the curved-screen shader variant is always used, because Intel's driver crashes on the flat-screen bloom variant. With zero curvature it renders identically
+- **On-demand animation**: `TimeManager` only runs its `FrameAnimation` while a time-based effect is enabled, and keeps time increasing across restarts so burn-in fades correctly
+- **Windows icon resource**: `app/cool-retro-term.rc` embeds `app/icons/cool-retro-term.ico` (16–256 px) into the exe
 - **Shell detection**: Finds PowerShell Core (`pwsh`) > Windows PowerShell (`powershell`) > `cmd.exe`
 - **Consolas fallback font**: Uses Consolas as the monospace fallback on Windows
 - **Slim font bundle**: Only small bitmap fonts are compiled into the exe; high-resolution profiles use system monospace fonts (see [Fonts](#fonts))
