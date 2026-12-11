@@ -78,17 +78,22 @@ QtObject {
 
     property real staticNoise: 0.12
     property real screenCurvature: 0.3
-    property real glowingLine: 0.2
+    property real glowingLine: 0
     property real burnIn: 0.25
     property real bloom: 0.55
 
     property real chromaColor: 0.25
     property real saturationColor: 0.25
 
-    property real jitter: 0.2
+    property real jitter: 0
 
-    property real horizontalSync: 0.08
+    property real horizontalSync: 0
     property real flickering: 0.1
+
+    // Effects whose shaders read timeManager.time; without them nothing needs per-frame redraws.
+    readonly property bool hasTimeDependentEffects: flickering > 0 || horizontalSync > 0
+                                                    || jitter > 0 || staticNoise > 0
+                                                    || glowingLine > 0 || burnIn > 0
 
     property real rgbShift: 0.0
 
@@ -392,9 +397,9 @@ QtObject {
                 "fontSource": 0,
                 "fontWidth": 1,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.2,
-                "horizontalSync": 0.1,
-                "jitter": 0.2,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
                 "rasterization": 0,
                 "rgbShift": 0,
                 "saturationColor": 0.2,
@@ -426,9 +431,9 @@ QtObject {
                 "fontSource": 0,
                 "fontWidth": 1,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.2,
-                "horizontalSync": 0.1,
-                "jitter": 0.2,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
                 "rasterization": 0,
                 "rgbShift": 0,
                 "saturationColor": 0.0,
@@ -460,9 +465,9 @@ QtObject {
                 "fontSource": 0,
                 "fontWidth": 1,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.2,
-                "horizontalSync": 0.1,
-                "jitter": 0.2,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
                 "rasterization": 0,
                 "rgbShift": 0,
                 "saturationColor": 0.2,
@@ -494,9 +499,9 @@ QtObject {
                 "fontSource": 0,
                 "fontWidth": 1,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.1,
-                "horizontalSync": 0.0,
-                "jitter": 0.0,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
                 "rasterization": 1,
                 "rgbShift": 0,
                 "saturationColor": 0,
@@ -528,9 +533,9 @@ QtObject {
                 "fontSource": 0,
                 "fontWidth": 1.25,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.3,
-                "horizontalSync": 0.2,
-                "jitter": 0.15,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
                 "rasterization": 1,
                 "rgbShift": 0.0,
                 "saturationColor": 0,
@@ -562,9 +567,9 @@ QtObject {
                 "fontSource": 0,
                 "fontWidth": 1.25,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.3,
-                "horizontalSync": 0.2,
-                "jitter": 0.2,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
                 "rasterization": 1,
                 "rgbShift": 0.0,
                 "saturationColor": 0,
@@ -596,9 +601,9 @@ QtObject {
                 "fontSource": 0,
                 "fontWidth": 1,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.1,
-                "horizontalSync": 0.0,
-                "jitter": 0.0,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
                 "rasterization": 1,
                 "rgbShift": 0.0,
                 "saturationColor": 0,
@@ -630,9 +635,9 @@ QtObject {
                 "fontSource": 0,
                 "fontWidth": 1,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.1,
-                "horizontalSync": 0.0,
-                "jitter": 0.0,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
                 "rasterization": 1,
                 "rgbShift": 0.1,
                 "saturationColor": 0,
@@ -664,7 +669,7 @@ QtObject {
                 "fontSource": 1,
                 "fontWidth": 1,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.0,
+                "glowingLine": 0,
                 "horizontalSync": 0,
                 "jitter": 0,
                 "rasterization": 4,
@@ -698,9 +703,9 @@ QtObject {
                 "fontSource": 1,
                 "fontWidth": 1,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.2,
-                "horizontalSync": 0.0,
-                "jitter": 0.1,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
                 "rasterization": 4,
                 "rgbShift": 0.0,
                 "saturationColor": 0.6,
@@ -732,9 +737,9 @@ QtObject {
                 "fontSource": 1,
                 "fontWidth": 1,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.1,
-                "horizontalSync": 0.0,
-                "jitter": 0.0,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
                 "rasterization": 4,
                 "rgbShift": 0.0,
                 "saturationColor": 0.0,
@@ -766,9 +771,9 @@ QtObject {
                 "fontSource": 1,
                 "fontWidth": 1,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.2,
-                "horizontalSync": 0.0,
-                "jitter": 0.1,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
                 "rasterization": 4,
                 "rgbShift": 0.1,
                 "saturationColor": 0.8,
@@ -800,9 +805,9 @@ QtObject {
                 "fontSource": 1,
                 "fontWidth": 1,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.1,
+                "glowingLine": 0,
                 "horizontalSync": 0,
-                "jitter": 0.0,
+                "jitter": 0,
                 "rasterization": 4,
                 "rgbShift": 0,
                 "saturationColor": 0.0,
@@ -834,9 +839,9 @@ QtObject {
                 "fontSource": 1,
                 "fontWidth": 1,
                 "lineSpacing": 0.1,
-                "glowingLine": 0.0,
-                "horizontalSync": 0.0,
-                "jitter": 0.0,
+                "glowingLine": 0,
+                "horizontalSync": 0,
+                "jitter": 0,
                 "rasterization": 4,
                 "rgbShift": 0,
                 "saturationColor": 0,

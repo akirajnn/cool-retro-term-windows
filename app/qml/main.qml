@@ -29,7 +29,7 @@ QtObject {
     }
 
     property TimeManager timeManager: TimeManager {
-        enableTimer: windowsModel.count > 0
+        enableTimer: windowsModel.count > 0 && appSettings.hasTimeDependentEffects
     }
 
     property SettingsWindow settingsWindow: SettingsWindow {

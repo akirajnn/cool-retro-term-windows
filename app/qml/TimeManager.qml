@@ -27,14 +27,18 @@ QtObject {
 
     property int framesPerUpdate: Math.max(1, appSettings.effectsFrameSkip)
     property int _frameCounter: 0
+    // Accumulated rather than elapsedTime, which restarts from zero whenever the
+    // animation is stopped and started again; burn-in relies on time never going back.
+    property real _elapsed: 0
 
     property var frameDriver: FrameAnimation {
         running: enableTimer
         onTriggered: {
+            timeManager._elapsed += frameTime
             timeManager._frameCounter += 1
 
             if (timeManager._frameCounter >= timeManager.framesPerUpdate) {
-                time = elapsedTime
+                time = timeManager._elapsed
                 timeManager._frameCounter = 0
             }
         }
