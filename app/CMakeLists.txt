@@ -131,6 +131,10 @@ endforeach()
 
 add_custom_target(compile_shaders ALL DEPENDS ${COMPILED_QSB_FILES})
 
+if(WIN32)
+    list(APPEND APP_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/cool-retro-term.rc)
+endif()
+
 add_executable(cool-retro-term WIN32 ${APP_SOURCES} ${APP_HEADERS})
 add_dependencies(cool-retro-term compile_shaders qmltermwidget_assets)
 
