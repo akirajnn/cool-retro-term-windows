@@ -38,7 +38,9 @@ Item {
     function staticFragmentPath() {
         var rgbShiftOn = appSettings.rgbShift > 0 ? 1 : 0;
         var bloomOn = appSettings.bloom > 0 ? 1 : 0;
-        var curvatureOn = (appSettings.screenCurvature > 0 || appSettings.frameSize > 0) ? 1 : 0;
+        // Intel's OpenGL driver (ig9icd64.dll) crashes with 0xC0000409 on the bloom1_curve0
+        // variant. With zero curvature and frame the curve1 variant renders identically.
+        var curvatureOn = (appSettings.screenCurvature > 0 || appSettings.frameSize > 0 || bloomOn) ? 1 : 0;
         var shineOn = appSettings.frameShininess > 0 ? 1 : 0;
         return "qrc:/shaders/terminal_static_rgb" + rgbShiftOn +
                "_bloom" + bloomOn +
